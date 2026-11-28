@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FlagGuard — Feature Flag & Rollout Management</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+</head>
+<body>
+
+  <main class="auth-wrapper">
+    <!-- Header / Brand -->
+    <header class="auth-header">
+      <div class="auth-brand">
+        <div class="auth-brand-icon">
+          <!-- Flag / Shield Icon -->
+          <svg viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+          </svg>
+        </div>
+        <h1 class="auth-title">FlagGuard</h1>
+      </div>
+      <p class="auth-subtitle">Feature Flag &amp; Rollout Management System with Auto-Kill Switch Protection</p>
+    </header>
+
+    <!-- Auth Card -->
+    <section class="auth-card" aria-label="Authentication portal">
+      <!-- Segmented Tab Controls -->
+      <div class="tab-control" role="tablist">
+        <button id="tab-login" class="tab-btn active" role="tab" aria-selected="true" type="button">Sign In</button>
+        <button id="tab-register" class="tab-btn" role="tab" aria-selected="false" type="button">Create Account</button>
+      </div>
+
+      <!-- SIGN IN FORM -->
+      <form id="form-login" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="login-email">Email Address</label>
+          <div class="form-input-wrapper">
+            <input
+              type="email"
+              id="login-email"
+              class="form-input"
+              placeholder="name@company.com"
+              required
+              autocomplete="email"
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-password">
+            <span>Password</span>
+          </label>
+          <div class="form-input-wrapper">
+            <input
+              type="password"
+              id="login-password"
+              class="form-input"
+              placeholder="••••••••••••"
+              required
+              autocomplete="current-password"
+            >
+            <button type="button" class="password-toggle-btn" aria-label="Toggle password visibility">
+              <svg viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-submit-login" class="btn btn-primary btn-block" style="margin-top: 10px;">
+          <span>Sign In to FlagGuard</span>
+        </button>
+
+        <!-- Last Login Email Helper (Rendered on Sign In tab only if previously saved in localStorage) -->
+        <div id="last-login-bar" class="last-login-bar" style="display: none;" aria-label="Last used account on this device">
+          <div class="last-login-info">
+            <span class="last-login-label">Last used on this device:</span>
+            <span id="last-login-email-display" class="last-login-email"></span>
+          </div>
+          <div class="last-login-actions">
+            <button type="button" id="btn-fill-last-email" class="btn-last-login-fill">Fill</button>
+            <button type="button" id="btn-clear-last-email" class="btn-last-login-clear" aria-label="Clear saved email" title="Clear saved email">&times;</button>
+          </div>
+        </div>
+      </form>
+
+      <!-- REGISTER FORM (Initially Hidden) -->
+      <form id="form-register" style="display: none;" autocomplete="off" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="reg-name">Full Name</label>
+          <div class="form-input-wrapper">
+            <input
+              type="text"
+              id="reg-name"
+              class="form-input"
+              placeholder="Alex Johnson"
+              required
+              autocomplete="name"
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Work Email</label>
+          <div class="form-input-wrapper">
+            <input
+              type="email"
+              id="reg-email"
+              class="form-input"
+              placeholder="alex@company.com"
+              required
+              autocomplete="email"
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Password</label>
+          <div class="form-input-wrapper">
+            <input
+              type="password"
+              id="reg-password"
+              class="form-input"
+              placeholder="Min. 6 characters"
+              required
+              minlength="6"
+              autocomplete="new-password"
+            >
+            <button type="button" class="password-toggle-btn" aria-label="Toggle password visibility">
+              <svg viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" id="btn-submit-register" class="btn btn-primary btn-block" style="margin-top: 10px;">
+          <span>Create Developer Account</span>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="/static/js/auth.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      FlagGuardAuth.initAuthPage();
+    });
+  </script>
+</body>
+</html>

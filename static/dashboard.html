@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Developer Workspace — FlagGuard</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+</head>
+<body>
+
+  <!-- Mobile Drawer Backdrop -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <div class="admin-layout">
+    <!-- Fixed Left Sidebar -->
+    <aside class="admin-sidebar" aria-label="Developer Navigation">
+      <div class="admin-sidebar-header">
+        <div class="admin-sidebar-brand">
+          <div class="nav-logo-icon">
+            <svg viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+            </svg>
+          </div>
+          <span>FlagGuard</span>
+        </div>
+        <span class="nav-role-badge" style="white-space: nowrap; flex-shrink: 0;">DEV PORTAL</span>
+      </div>
+
+      <nav class="admin-sidebar-nav">
+        <span class="sidebar-heading">Navigation</span>
+
+        <button type="button" class="nav-link-btn active" data-tab="flags">
+          <div class="nav-link-content">
+            <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg>
+            <span>Feature Flags</span>
+          </div>
+        </button>
+
+        <button type="button" class="nav-link-btn" data-tab="projects">
+          <div class="nav-link-content">
+            <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            <span>Projects &amp; Keys</span>
+          </div>
+        </button>
+
+        <span class="sidebar-heading" style="margin-top: 12px;">Testing &amp; Live SDK</span>
+
+        <button type="button" class="nav-link-btn" data-tab="simulator">
+          <div class="nav-link-content">
+            <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            <span>Live Simulator</span>
+          </div>
+          <span class="badge badge-dev" style="font-size: 0.65rem; padding: 2px 6px;">DEMO</span>
+        </button>
+
+        <button type="button" class="nav-link-btn" data-tab="audit-logs">
+          <div class="nav-link-content">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+            <span>Activity Logs</span>
+          </div>
+        </button>
+      </nav>
+
+      <div class="admin-sidebar-footer">
+        <div class="user-chip" style="border: none; padding: 0; background: none;">
+          <div class="user-avatar" id="dev-user-avatar">D</div>
+          <div style="display: flex; flex-direction: column; overflow: hidden;">
+            <span id="dev-user-name" style="font-weight: 600; font-size: 0.84rem; white-space: nowrap; text-overflow: ellipsis;">Developer</span>
+            <span style="font-size: 0.72rem; color: var(--text-muted);">Developer Session</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="admin-main">
+      <!-- Topbar Header -->
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button type="button" id="btn-mobile-sidebar-toggle" class="sidebar-mobile-toggle" aria-label="Toggle navigation drawer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+          <h2 id="dev-view-title" class="topbar-title">Feature Flags Manager</h2>
+        </div>
+
+        <div class="topbar-right">
+          <!-- Active Project Switcher -->
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span style="font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase;">Active:</span>
+            <div id="project-selector-chips" class="project-selector-group">
+              <span style="font-size: 0.82rem; color: var(--text-muted);">Loading projects...</span>
+            </div>
+            <button type="button" class="btn btn-secondary" style="padding: 6px 10px; font-size: 0.75rem;" onclick="FlagGuardDashboard.openCreateProjectModal()">
+              + New
+            </button>
+          </div>
+
+          <!-- Quick link to Admin Console if user is Admin -->
+          <a href="/admin.html" id="nav-admin-console-link" class="btn btn-secondary" style="display: none; padding: 7px 12px; font-size: 0.78rem; color: #a5b4fc;">
+            Admin Console &rarr;
+          </a>
+
+          <button type="button" id="btn-dev-refresh" class="btn btn-secondary btn-icon" title="Refresh Current View" aria-label="Refresh Data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+          </button>
+
+          <button type="button" id="btn-dev-logout" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.82rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Content Container -->
+      <main class="page-container">
+        <!-- =============================================================== -->
+        <!-- TAB 1: FEATURE FLAGS                                           -->
+        <!-- =============================================================== -->
+        <section id="tab-pane-flags" class="tab-pane active" aria-label="Feature Flags Tab">
+          <div class="page-header" style="margin-bottom: 24px;">
+            <div>
+              <h2 id="flags-active-project-name" style="font-size: 1.4rem; font-weight: 700; display: flex; align-items: center; gap: 10px;">
+                Loading Project...
+              </h2>
+              <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">
+                Instant toggles, percentage rollout distributions, scheduled time-windows, and auto-kill protection.
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="FlagGuardDashboard.openCreateFlagModal()">
+              + New Feature Flag
+            </button>
+          </div>
+
+          <div id="flags-list-container">
+            <div style="text-align: center; padding: 48px;"><span class="btn-spinner"></span> Loading flags...</div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 2: PROJECTS & CREDENTIALS                                  -->
+        <!-- =============================================================== -->
+        <section id="tab-pane-projects" class="tab-pane" aria-label="Projects Tab">
+          <div class="page-header" style="margin-bottom: 24px;">
+            <div>
+              <h2 style="font-size: 1.4rem; font-weight: 700;">Projects &amp; SDK Credentials</h2>
+              <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">
+                Manage project environments and generate secure, scoped API credentials for the Client SDK.
+              </p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="FlagGuardDashboard.openCreateProjectModal()">
+              + Create New Project
+            </button>
+          </div>
+
+          <div class="metrics-grid" id="projects-card-grid">
+            <div style="text-align: center; padding: 48px; grid-column: 1 / -1;"><span class="btn-spinner"></span> Loading projects...</div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 3: LIVE SIMULATOR & KILL-SWITCH TESTER                    -->
+        <!-- =============================================================== -->
+        <section id="tab-pane-simulator" class="tab-pane" aria-label="Live Simulator Tab">
+          <div style="margin-bottom: 20px;">
+            <h2 style="font-size: 1.4rem; font-weight: 700;">Interactive Evaluation &amp; Kill-Switch Simulator</h2>
+            <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">
+              Live test deterministic hash partitioning and simulate real-time error spikes to trigger the circuit breaker.
+            </p>
+          </div>
+
+          <div class="simulator-grid">
+            <!-- Left Card: Evaluate Flag -->
+            <div class="simulator-card">
+              <div class="simulator-header">
+                <div class="simulator-icon-box eval">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 14 14"></polyline></svg>
+                </div>
+                <div>
+                  <h3 style="font-size: 1.05rem; font-weight: 700;">Evaluate Feature Flag</h3>
+                  <span style="font-size: 0.76rem; color: var(--text-muted);">Deterministic SHA-256 Percentage Rollout</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="sim-eval-flag-select">Target Feature Flag</label>
+                <select id="sim-eval-flag-select" class="form-input">
+                  <option value="">Loading flags...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="sim-eval-user-id">Entity / User Identifier</label>
+                <input type="text" id="sim-eval-user-id" class="form-input" value="usr_demo_101" placeholder="e.g. user_123 or company_xyz">
+              </div>
+
+              <div style="display: flex; gap: 10px; margin-top: 14px;">
+                <button type="button" class="btn btn-primary" style="flex: 1;" onclick="FlagGuardDashboard.evaluateSimulator()">
+                  Evaluate Flag
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="FlagGuardDashboard.runBatchUserSimulation()">
+                  Test 10 Random Users
+                </button>
+              </div>
+
+              <!-- Result Box -->
+              <div style="margin-top: 20px;">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+                  <span style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600;">SDK Response</span>
+                  <span id="sim-eval-status-pill" class="badge" style="background: rgba(255,255,255,0.05); color: var(--text-muted);">STANDBY</span>
+                </div>
+                <pre id="sim-eval-result-json" class="code-block" style="max-height: 180px; overflow-y: auto;">Click "Evaluate Flag" to see live decision JSON...</pre>
+              </div>
+
+              <!-- Batch Results Container -->
+              <div id="sim-batch-container" style="display: none; margin-top: 16px;">
+                <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin-bottom: 6px;">
+                  Batch Rollout Distribution
+                </div>
+                <table class="batch-results-table">
+                  <thead>
+                    <tr>
+                      <th>User ID</th>
+                      <th>Bucket</th>
+                      <th>Result</th>
+                      <th>Reason</th>
+                    </tr>
+                  </thead>
+                  <tbody id="sim-batch-results-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Right Card: Simulate Error Spike (Auto-Kill Demo) -->
+            <div class="simulator-card">
+              <div class="simulator-header">
+                <div class="simulator-icon-box kill">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                </div>
+                <div>
+                  <h3 style="font-size: 1.05rem; font-weight: 700;">Simulate Error Spike (Auto-Kill Demo)</h3>
+                  <span style="font-size: 0.76rem; color: var(--text-muted);">Real-Time Circuit Breaker Tripper</span>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="sim-kill-flag-select">Target Feature Flag</label>
+                <select id="sim-kill-flag-select" class="form-input" onchange="FlagGuardDashboard.updateKillSwitchProgress()">
+                  <option value="">Loading flags...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="sim-error-msg-input">Simulated Runtime Error Message</label>
+                <input type="text" id="sim-error-msg-input" class="form-input" value="Payment gateway connection timeout: 504 Gateway Error">
+              </div>
+
+              <!-- Live Error Meter -->
+              <div style="background: rgba(0, 0, 0, 0.3); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 16px; margin: 16px 0;">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <span style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600;">1-Minute Rolling Window</span>
+                  <span id="sim-kill-status-badge" class="badge badge-active">CIRCUIT BREAKER: ARMED</span>
+                </div>
+
+                <div class="progress-track">
+                  <div id="sim-error-progress-fill" class="progress-fill" style="width: 0%;"></div>
+                </div>
+
+                <div id="sim-error-progress-label" style="font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.82rem; color: #a5b4fc; text-align: right;">
+                  0 / 5 errors in last 60s
+                </div>
+              </div>
+
+              <div style="display: flex; gap: 10px;">
+                <button type="button" class="btn btn-secondary" style="flex: 1;" onclick="FlagGuardDashboard.sendSimulatedError(true)">
+                  Send Single Error
+                </button>
+                <button type="button" class="btn btn-danger" style="flex: 1;" onclick="FlagGuardDashboard.sendSimulatedError(false)">
+                  ⚡ Trigger Error Burst (Trip Kill-Switch)
+                </button>
+              </div>
+
+              <div style="margin-top: 18px; padding: 12px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); font-size: 0.8rem; color: var(--text-secondary); line-height: 1.5;">
+                <strong style="color: var(--text-primary);">How it works:</strong>
+                Each error is timestamped in PostgreSQL with index <code>idx_flag_errors_flag_window</code>. When frequency reaches the threshold within 60s, FlagGuard automatically disables the flag and triggers the <code>AUTO_KILL_TRIGGERED</code> audit event!
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 4: DEVELOPER ACTIVITY LOGS                                 -->
+        <!-- =============================================================== -->
+        <section id="tab-pane-audit-logs" class="tab-pane" aria-label="Activity Logs Tab">
+          <div class="page-header" style="margin-bottom: 24px;">
+            <div>
+              <h2 style="font-size: 1.4rem; font-weight: 700;">Developer Activity Trail</h2>
+              <p style="font-size: 0.88rem; color: var(--text-secondary); margin-top: 4px;">
+                Audit log of all project creations, flag updates, percentage adjustments, and circuit breaker trips.
+              </p>
+            </div>
+          </div>
+
+          <div class="data-table-card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Action</th>
+                    <th>Project</th>
+                    <th>Event Details</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="dev-audit-table-body">
+                  <tr><td colspan="4" style="text-align: center; padding: 32px;"><span class="btn-spinner"></span> Loading activity...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: CREATE PROJECT                                               -->
+  <!-- =================================================================== -->
+  <div id="modal-create-project" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-project-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-icon-badge success">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h3 id="modal-project-title" class="modal-title">Create New Project</h3>
+      </div>
+      <form id="form-create-project">
+        <div class="form-group">
+          <label class="form-label" for="new-project-name">Project Name</label>
+          <input type="text" id="new-project-name" class="form-input" placeholder="e.g. Core Banking API" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="new-project-env">Environment</label>
+          <select id="new-project-env" class="form-input" required>
+            <option value="prod">Production (fg_live_ prefix)</option>
+            <option value="dev">Development (fg_dev_ prefix)</option>
+          </select>
+        </div>
+
+        <div class="modal-footer" style="margin-top: 24px;">
+          <button type="button" class="btn btn-secondary" onclick="FlagGuardDashboard.closeModal('modal-create-project')">Cancel</button>
+          <button type="submit" id="btn-submit-new-project" class="btn btn-primary">Create Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: CREATE FEATURE FLAG                                          -->
+  <!-- =================================================================== -->
+  <div id="modal-create-flag" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-flag-title">
+    <div class="modal-box" style="max-width: 520px;">
+      <div class="modal-header">
+        <div class="modal-icon-badge success">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+        </div>
+        <h3 id="modal-flag-title" class="modal-title">New Feature Flag</h3>
+      </div>
+      <form id="form-create-flag">
+        <div class="form-group">
+          <label class="form-label" for="new-flag-key">
+            <span>Flag Key</span>
+            <small style="color: var(--text-muted);">lowercase_underscores_only</small>
+          </label>
+          <input type="text" id="new-flag-key" class="form-input" placeholder="e.g. v2_checkout_payment" pattern="^[a-z0-9_]{2,64}$" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="new-flag-desc">Description</label>
+          <textarea id="new-flag-desc" class="form-input" rows="2" placeholder="Briefly describe what this feature controls..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 6px;">
+            <label class="form-label" for="new-flag-rollout" style="margin-bottom: 0;">Initial Rollout Percentage</label>
+            <span class="slider-val-badge" id="new-flag-rollout-val">0%</span>
+          </div>
+          <input
+            type="range"
+            id="new-flag-rollout"
+            class="range-slider"
+            min="0"
+            max="100"
+            value="0"
+            oninput="document.getElementById('new-flag-rollout-val').textContent = this.value + '%'"
+          >
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+          <div class="form-group">
+            <label class="form-label" for="new-flag-threshold">Error Threshold</label>
+            <input type="number" id="new-flag-threshold" class="form-input" min="1" max="1000" value="5" required>
+          </div>
+
+          <div class="form-group" style="justify-content: center;">
+            <label class="form-label">Initial State</label>
+            <div style="display: flex; align-items: center; gap: 10px; margin-top: 6px;">
+              <label class="toggle-switch">
+                <input type="checkbox" id="new-flag-enabled">
+                <span class="toggle-slider"></span>
+              </label>
+              <span style="font-size: 0.84rem;">Enabled</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 14px; margin: 12px 0;">
+          <div style="font-size: 0.78rem; text-transform: uppercase; color: var(--text-muted); font-weight: 600; margin-bottom: 8px;">
+            Optional Time-Window Rollout
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div>
+              <label class="form-label" for="new-flag-start" style="font-size: 0.76rem;">Start Time</label>
+              <input type="datetime-local" id="new-flag-start" class="form-input" style="font-size: 0.8rem;">
+            </div>
+            <div>
+              <label class="form-label" for="new-flag-end" style="font-size: 0.76rem;">End Time</label>
+              <input type="datetime-local" id="new-flag-end" class="form-input" style="font-size: 0.8rem;">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer" style="margin-top: 20px;">
+          <button type="button" class="btn btn-secondary" onclick="FlagGuardDashboard.closeModal('modal-create-flag')">Cancel</button>
+          <button type="submit" id="btn-submit-new-flag" class="btn btn-primary">Create Feature Flag</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: CODE INTEGRATION SNIPPET                                     -->
+  <!-- =================================================================== -->
+  <div id="modal-code-snippet" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-snippet-title">
+    <div class="modal-box" style="max-width: 640px;">
+      <div class="modal-header">
+        <h3 id="modal-snippet-title" class="modal-title">&lt;/&gt; Client SDK Integration Snippet</h3>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px;">
+        Use this snippet in your client or backend service. Your real project API key is pre-populated.
+      </p>
+
+      <div class="tab-control" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom: 14px;">
+        <button type="button" class="tab-btn snippet-tab-btn active" data-lang="curl" onclick="FlagGuardDashboard.switchSnippetTab('curl')">cURL</button>
+        <button type="button" class="tab-btn snippet-tab-btn" data-lang="js" onclick="FlagGuardDashboard.switchSnippetTab('js')">JavaScript Fetch</button>
+        <button type="button" class="tab-btn snippet-tab-btn" data-lang="python" onclick="FlagGuardDashboard.switchSnippetTab('python')">Python Requests</button>
+      </div>
+
+      <div id="snippet-pane-curl" class="snippet-code-pane">
+        <pre class="code-block" id="snippet-curl" style="max-height: 220px;"></pre>
+      </div>
+      <div id="snippet-pane-js" class="snippet-code-pane" style="display: none;">
+        <pre class="code-block" id="snippet-js" style="max-height: 220px;"></pre>
+      </div>
+      <div id="snippet-pane-python" class="snippet-code-pane" style="display: none;">
+        <pre class="code-block" id="snippet-python" style="max-height: 220px;"></pre>
+      </div>
+
+      <div class="modal-footer" style="margin-top: 18px;">
+        <button type="button" class="btn btn-secondary" onclick="FlagGuardDashboard.closeModal('modal-code-snippet')">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="/static/js/auth.js"></script>
+  <script src="/static/js/dashboard.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      FlagGuardDashboard.init();
+    });
+  </script>
+</body>
+</html>

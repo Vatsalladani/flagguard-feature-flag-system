@@ -1,0 +1,50 @@
+# Environment variables & local secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Python Bytecode & Compilation artifacts
+__pycache__/
+*.py[cod]
+*.pyc
+*$py.class
+*.so
+
+# Test & Coverage artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Virtual Environments
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# SQLite & Local Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Packaging & Distribution
+build/
+dist/
+*.egg-info/
+*.egg
+
+# Editor & IDE settings
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+desktop.ini

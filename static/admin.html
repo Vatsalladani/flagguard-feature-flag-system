@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Governance Console — FlagGuard</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+</head>
+<body>
+
+  <!-- Mobile Drawer Backdrop -->
+  <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <div class="admin-layout">
+    <!-- Fixed Left Sidebar -->
+    <aside class="admin-sidebar" aria-label="Admin Navigation">
+      <div class="admin-sidebar-header">
+        <div class="admin-sidebar-brand">
+          <div class="nav-logo-icon">
+            <svg viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5z"/>
+            </svg>
+          </div>
+          <span>FlagGuard</span>
+        </div>
+        <span class="nav-role-badge">ADMIN</span>
+      </div>
+
+      <nav class="admin-sidebar-nav">
+        <span class="sidebar-heading">Navigation</span>
+
+        <button type="button" class="nav-link-btn active" data-tab="overview">
+          <div class="nav-link-content">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+            <span>Overview</span>
+          </div>
+        </button>
+
+        <button type="button" class="nav-link-btn" data-tab="developers">
+          <div class="nav-link-content">
+            <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <span>Users &amp; Roles</span>
+          </div>
+        </button>
+
+        <button type="button" class="nav-link-btn" data-tab="projects">
+          <div class="nav-link-content">
+            <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+            <span>All Projects</span>
+          </div>
+        </button>
+
+        <span class="sidebar-heading" style="margin-top: 12px;">Security &amp; Health</span>
+
+        <button type="button" class="nav-link-btn" data-tab="audit-logs">
+          <div class="nav-link-content">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+            <span>Audit Logs</span>
+          </div>
+        </button>
+
+        <button type="button" class="nav-link-btn" data-tab="incidents">
+          <div class="nav-link-content">
+            <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+            <span>Auto-Kill Incidents</span>
+          </div>
+          <span id="nav-incident-badge" class="nav-counter-badge" style="display: none;">0</span>
+        </button>
+      </nav>
+
+      <div class="admin-sidebar-footer">
+        <div class="user-chip" style="border: none; padding: 0; background: none;">
+          <div class="user-avatar" id="admin-user-avatar">A</div>
+          <div style="display: flex; flex-direction: column; overflow: hidden;">
+            <span id="admin-user-name" style="font-weight: 600; font-size: 0.84rem; white-space: nowrap; text-overflow: ellipsis;">Admin</span>
+            <span style="font-size: 0.72rem; color: var(--text-muted);">Root Operator</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="admin-main">
+      <!-- Topbar Header -->
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button type="button" id="btn-mobile-sidebar-toggle" class="sidebar-mobile-toggle" aria-label="Toggle navigation drawer">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+          <h2 id="admin-view-title" class="topbar-title">Platform Overview</h2>
+        </div>
+
+        <div class="topbar-right">
+          <span class="status-badge active" style="font-size: 0.76rem;">
+            <span class="status-dot"></span>
+            <span>API Connected</span>
+          </span>
+
+          <button type="button" id="btn-refresh-data" class="btn btn-secondary btn-icon" title="Refresh Current View" aria-label="Refresh Data">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+          </button>
+
+          <button type="button" id="btn-admin-logout" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.82rem;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Content Container -->
+      <main class="page-container">
+        <!-- =============================================================== -->
+        <!-- TAB 1: OVERVIEW                                                -->
+        <!-- =============================================================== -->
+        <section id="tab-pane-overview" class="tab-pane active" aria-label="Overview Tab">
+          <!-- Emergency Auto-Kill Banner (conditionally displayed) -->
+          <div id="overview-incident-banner" class="incident-card" style="display: none; margin-bottom: 24px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="modal-icon-badge danger" style="width: 32px; height: 32px;">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                </div>
+                <div>
+                  <strong style="color: #fca5a5; font-size: 0.95rem;">Active Kill-Switch Disables Detected</strong>
+                  <p style="font-size: 0.82rem; color: #f87171;">
+                    <span id="overview-incident-count">0</span> feature flag(s) have been automatically disabled due to error frequency spikes exceeding configured thresholds.
+                  </p>
+                </div>
+              </div>
+              <button type="button" class="btn btn-danger" style="font-size: 0.78rem; padding: 6px 14px;" onclick="document.querySelector('[data-tab=\'incidents\']').click()">
+                Investigate Incidents &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Metric Cards Grid -->
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-header">
+                <span class="metric-label">Developers</span>
+                <div class="metric-icon-box">
+                  <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                </div>
+              </div>
+              <div class="metric-value" id="stat-total-devs">—</div>
+              <div class="metric-desc" id="stat-active-devs">Loading accounts...</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span class="metric-label">Total Projects</span>
+                <div class="metric-icon-box">
+                  <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+                </div>
+              </div>
+              <div class="metric-value" id="stat-total-projects">—</div>
+              <div class="metric-desc" id="stat-projects-breakdown">Loading environments...</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span class="metric-label">Feature Flags</span>
+                <div class="metric-icon-box">
+                  <svg viewBox="0 0 24 24"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1zM4 22v-7"/></svg>
+                </div>
+              </div>
+              <div class="metric-value" id="stat-total-flags">—</div>
+              <div class="metric-desc" id="stat-flags-enabled">Loading rollouts...</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span class="metric-label">Auto-Killed Flags</span>
+                <div class="metric-icon-box" style="color: #f87171;">
+                  <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                </div>
+              </div>
+              <div class="metric-value" id="stat-auto-killed" style="color: #fca5a5;">—</div>
+              <div class="metric-desc">Error spike triggers</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span class="metric-label">Errors (24h)</span>
+                <div class="metric-icon-box">
+                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                </div>
+              </div>
+              <div class="metric-value" id="stat-errors-24h">—</div>
+              <div class="metric-desc">Recorded runtime errors</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-header">
+                <span class="metric-label">Engine Health</span>
+                <div class="metric-icon-box">
+                  <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+                </div>
+              </div>
+              <div class="metric-value" style="color: var(--success); font-size: 1.5rem;">Optimal</div>
+              <div class="metric-desc">Auto-Kill daemon armed</div>
+            </div>
+          </div>
+
+          <!-- Dual Column: Recent Activity Feed & Health Overview -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 24px; margin-top: 10px;">
+            <!-- Recent Activity Feed -->
+            <div class="content-panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Recent Audit Activity</h3>
+                <button type="button" class="btn btn-secondary" style="font-size: 0.75rem; padding: 4px 10px;" onclick="document.querySelector('[data-tab=\'audit-logs\']').click()">
+                  View Full Trail
+                </button>
+              </div>
+              <div id="overview-audit-feed">
+                <div style="text-align: center; padding: 24px; color: var(--text-muted);">
+                  <span class="btn-spinner"></span> Loading audit feed...
+                </div>
+              </div>
+            </div>
+
+            <!-- Governance Status Card -->
+            <div class="content-panel">
+              <div class="panel-header">
+                <h3 class="panel-title">Governance &amp; Guardrails</h3>
+                <span class="badge badge-active">Operational</span>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 14px;">
+                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                  <div class="modal-icon-badge success" style="width: 28px; height: 28px;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                  <div>
+                    <strong style="font-size: 0.88rem; color: var(--text-primary);">Role-Based Access Enforcement</strong>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary);">FastAPI <code>require_admin</code> dependency guards all platform management endpoints.</p>
+                  </div>
+                </div>
+
+                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                  <div class="modal-icon-badge success" style="width: 28px; height: 28px;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                  <div>
+                    <strong style="font-size: 0.88rem; color: var(--text-primary);">Time-Window Composite Index</strong>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary);">PostgreSQL composite index on <code>flag_errors(flag_id, created_at DESC)</code> ensures sub-millisecond evaluation.</p>
+                  </div>
+                </div>
+
+                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                  <div class="modal-icon-badge success" style="width: 28px; height: 28px;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                  </div>
+                  <div>
+                    <strong style="font-size: 0.88rem; color: var(--text-primary);">Zero-Downtime Deployment Ready</strong>
+                    <p style="font-size: 0.8rem; color: var(--text-secondary);">Verified on local uvicorn and ready for Vercel Serverless with Neon/Supabase PostgreSQL.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 2: USERS & ROLES                                           -->
+        <!-- =============================================================== -->
+        <section id="tab-pane-developers" class="tab-pane" aria-label="Users and Roles Tab">
+          <!-- Filter & Search Controls -->
+          <div class="table-controls-bar">
+            <div class="table-filter-group">
+              <div class="search-input-wrapper">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input
+                  type="text"
+                  id="dev-search-input"
+                  class="search-input"
+                  placeholder="Search users by name or email..."
+                  aria-label="Search Users"
+                >
+              </div>
+
+              <select id="dev-role-select" class="select-filter" aria-label="Filter by Role">
+                <option value="all">All Roles</option>
+                <option value="developer">Developers Only</option>
+                <option value="admin">Admins Only</option>
+              </select>
+
+              <select id="dev-status-select" class="select-filter" aria-label="Filter by Status">
+                <option value="all">All Statuses</option>
+                <option value="active">Active Only</option>
+                <option value="suspended">Suspended Only</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Users Table -->
+          <div class="data-table-card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Projects</th>
+                    <th>Flags</th>
+                    <th>Status</th>
+                    <th>Joined</th>
+                    <th style="width: 220px;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="developers-table-body">
+                  <tr>
+                    <td colspan="7" style="text-align: center; padding: 32px;">
+                      <span class="btn-spinner"></span> Loading users...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 3: ALL PROJECTS                                            -->
+        <!-- =============================================================== -->
+        <section id="tab-pane-projects" class="tab-pane" aria-label="Projects Tab">
+          <!-- Filter & Search Controls -->
+          <div class="table-controls-bar">
+            <div class="table-filter-group">
+              <div class="search-input-wrapper">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input
+                  type="text"
+                  id="project-search-input"
+                  class="search-input"
+                  placeholder="Search by project name or owner..."
+                  aria-label="Search Projects"
+                >
+              </div>
+
+              <select id="project-env-select" class="select-filter" aria-label="Filter by Environment">
+                <option value="all">All Environments</option>
+                <option value="prod">Production Only</option>
+                <option value="dev">Development Only</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Projects Table -->
+          <div class="data-table-card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Project Name</th>
+                    <th>Owner</th>
+                    <th>Environment</th>
+                    <th>Masked API Key</th>
+                    <th>Flags</th>
+                    <th>Created</th>
+                  </tr>
+                </thead>
+                <tbody id="projects-table-body">
+                  <tr>
+                    <td colspan="6" style="text-align: center; padding: 32px;">
+                      <span class="btn-spinner"></span> Loading projects...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 4: AUDIT LOGS                                              -->
+        <!-- =============================================================== -->
+        <section id="tab-pane-audit-logs" class="tab-pane" aria-label="Audit Logs Tab">
+          <!-- Filter Controls -->
+          <div class="table-controls-bar">
+            <div class="table-filter-group">
+              <div class="search-input-wrapper">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input
+                  type="text"
+                  id="audit-search-input"
+                  class="search-input"
+                  placeholder="Search action, actor, details..."
+                  aria-label="Search Audit Logs"
+                >
+              </div>
+
+              <select id="audit-action-select" class="select-filter" aria-label="Filter by Action">
+                <option value="all">All Actions</option>
+                <option value="USER_SUSPENDED">USER_SUSPENDED</option>
+                <option value="USER_ACTIVATED">USER_ACTIVATED</option>
+                <option value="AUTO_KILL_TRIGGERED">AUTO_KILL_TRIGGERED</option>
+                <option value="FLAG_CREATED">FLAG_CREATED</option>
+                <option value="FLAG_TOGGLED">FLAG_TOGGLED</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Audit Logs Table -->
+          <div class="data-table-card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Action</th>
+                    <th>Actor</th>
+                    <th>Target / Project</th>
+                    <th>Audit Details</th>
+                    <th>Timestamp</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-logs-table-body">
+                  <tr>
+                    <td colspan="5" style="text-align: center; padding: 32px;">
+                      <span class="btn-spinner"></span> Loading audit trail...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination Bar -->
+            <div class="pagination-bar">
+              <span id="audit-pagination-info" class="pagination-info">Showing records...</span>
+              <div class="pagination-actions">
+                <button type="button" id="btn-audit-prev" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;" disabled>
+                  &larr; Previous
+                </button>
+                <button type="button" id="btn-audit-next" class="btn btn-secondary" style="padding: 6px 12px; font-size: 0.8rem;" disabled>
+                  Next &rarr;
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- TAB 5: AUTO-KILL INCIDENTS                                     -->
+        <!-- =============================================================== -->
+        <section id="tab-pane-incidents" class="tab-pane" aria-label="Incidents Tab">
+          <div style="margin-bottom: 24px;">
+            <h3 style="font-size: 1.2rem; margin-bottom: 4px;">Kill-Switch Incidents &amp; Circuit Breakers</h3>
+            <p style="font-size: 0.88rem; color: var(--text-secondary);">
+              Feature flags automatically disabled due to elevated error rates exceeding safety thresholds during active rollouts.
+            </p>
+          </div>
+
+          <div id="incidents-list-container">
+            <div style="text-align: center; padding: 48px;">
+              <span class="btn-spinner"></span> Scanning for auto-kill incidents...
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: DEVELOPER STATUS CONFIRMATION                                 -->
+  <!-- =================================================================== -->
+  <div id="status-confirm-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div id="modal-icon-badge" class="modal-icon-badge danger">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+        </div>
+        <h3 id="modal-title" class="modal-title">Confirm Action</h3>
+      </div>
+      <div id="modal-body-text" class="modal-body">
+        Are you sure you want to modify this account?
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-modal-cancel" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="btn-modal-confirm" class="btn btn-danger">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: ROLE CHANGE CONFIRMATION (PROMOTE / REVOKE ADMIN)            -->
+  <!-- =================================================================== -->
+  <div id="role-confirm-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="role-modal-title">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div id="role-modal-icon-badge" class="modal-icon-badge purple">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <h3 id="role-modal-title" class="modal-title">Change User Role</h3>
+      </div>
+      <div id="role-modal-body-text" class="modal-body">
+        Are you sure you want to change this user's role?
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="btn-role-modal-cancel" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="btn-role-modal-confirm" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="/static/js/auth.js"></script>
+  <script src="/static/js/admin.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      FlagGuardAdmin.init();
+    });
+  </script>
+</body>
+</html>

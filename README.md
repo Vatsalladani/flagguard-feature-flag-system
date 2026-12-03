@@ -14,7 +14,7 @@
 
 | Platform | URL |
 |---|---|
-| **Live Web App** | `[YOUR_VERCEL_URL]` *(e.g. `https://flagguard.vercel.app`)* |
+| **Live Web App** | `[https://flagguard-feature-flag-system.vercel.app]` *(e.g. `https://flagguard.vercel.app`)* |
 | **API Interactive Docs** | `[YOUR_VERCEL_URL]/docs` |
 | **API Health Status** | `[YOUR_VERCEL_URL]/api/health` |
 
